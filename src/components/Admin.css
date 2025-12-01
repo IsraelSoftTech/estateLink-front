@@ -1,0 +1,686 @@
+/* Color Scheme Variables */
+:root {
+  --primary-color: #2C3E50;
+  --secondary-color: #3498DB;
+  --accent-color: #E74C3C;
+  --success-color: #27AE60;
+  --warning-color: #F39C12;
+  --light-bg: #ECF0F1;
+  --white: #FFFFFF;
+  --text-primary: #2C3E50;
+  --text-secondary: #7F8C8D;
+  --border-color: #BDC3C7;
+  --sidebar-bg: #34495E;
+  --card-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+/* Loader Styles */
+.loader-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+
+.loader {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.loader-circle {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--white);
+  animation: bounce 1.4s ease-in-out infinite both;
+}
+
+.loader-circle:nth-child(1) { animation-delay: -0.32s; }
+.loader-circle:nth-child(2) { animation-delay: -0.16s; }
+.loader-circle:nth-child(3) { animation-delay: 0; }
+
+@keyframes bounce {
+  0%, 80%, 100% {
+    transform: scale(0);
+  }
+  40% {
+    transform: scale(1);
+  }
+}
+
+.loader-text {
+  color: var(--white);
+  font-size: 2rem;
+  font-weight: 600;
+  font-family: 'Poppins', sans-serif;
+  letter-spacing: 2px;
+}
+
+/* Admin Dashboard */
+.admin-dashboard {
+  min-height: 100vh;
+  background: var(--light-bg);
+  font-family: 'Poppins', sans-serif;
+  overflow-x: hidden;
+  width: 100%;
+}
+
+/* Header */
+.admin-header {
+  background: var(--white);
+  padding: 1rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.menu-toggle {
+  display: none;
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  color: var(--text-primary);
+}
+
+.logo-container {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.logo {
+  height: 40px;
+  width: auto;
+  object-fit: contain;
+}
+
+.app-name {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--primary-color);
+  margin: 0;
+}
+
+.header-right {
+  display: flex;
+  gap: 1rem;
+}
+
+.icon-button {
+  position: relative;
+  background: var(--light-bg);
+  border: none;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.icon-button:hover {
+  background: var(--secondary-color);
+  color: var(--white);
+}
+
+.bell-icon, .profile-icon {
+  font-size: 1.2rem;
+}
+
+.notification-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  background: var(--accent-color);
+  color: var(--white);
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+  font-size: 0.7rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Layout */
+.admin-content {
+  display: flex;
+  min-height: calc(100vh - 70px);
+}
+
+/* Sidebar */
+.sidebar {
+  width: 250px;
+  background: var(--white);
+  transition: transform 0.3s ease;
+  overflow-y: auto;
+  overflow-x: hidden;
+  box-shadow: 4px 0 20px rgba(0, 0, 0, 0.08);
+}
+
+.sidebar-nav {
+  padding: 1rem 0;
+}
+
+.nav-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.5rem;
+  background: none;
+  border: none;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-align: left;
+  box-sizing: border-box;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.nav-item:hover {
+  background: var(--light-bg);
+}
+
+.nav-item.active {
+  background: none;
+  color: var(--secondary-color);
+  font-weight: 700;
+  margin: 0;
+  padding: 1rem 1.5rem;
+}
+
+.nav-icon {
+  font-size: 1.2rem;
+}
+
+.nav-text {
+  font-weight: 500;
+}
+
+/* Main Content */
+.main-content {
+  flex: 1;
+  padding: 2rem;
+  overflow-y: auto;
+}
+
+/* Stats Grid */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.stat-card {
+  background: var(--white);
+  border-radius: 12px;
+  padding: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  box-shadow: var(--card-shadow);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  border-left: 4px solid var(--card-color);
+}
+
+.stat-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+}
+
+.stat-icon {
+  font-size: 2.5rem;
+  color: var(--card-color);
+}
+
+.stat-info {
+  flex: 1;
+}
+
+.stat-count {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.stat-title {
+  color: var(--text-secondary);
+  margin: 0.25rem 0 0 0;
+  font-size: 0.9rem;
+}
+
+/* Graph Section */
+.graph-section {
+  background: linear-gradient(135deg, #FAFBFC 0%, #F8F9FA 100%);
+  border-radius: 20px;
+  padding: 2rem;
+  box-shadow: 0 6px 30px rgba(0, 0, 0, 0.06);
+  border: 1px solid #E8EAF0;
+  margin-top: 1rem;
+}
+
+.chart-container {
+  background: white;
+  border-radius: 16px;
+  padding: 1.5rem;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+  border: 1px solid #E8EAF0;
+  overflow: hidden;
+}
+
+.graph-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.section-title {
+  color: var(--text-primary);
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.time-filter {
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--text-primary);
+  font-family: 'Poppins', sans-serif;
+  cursor: pointer;
+}
+
+.charts-container {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+}
+
+@media (min-width: 768px) {
+  .charts-container {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 1024px) {
+  .charts-container {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+}
+
+.chart-wrapper {
+  background: linear-gradient(135deg, #FAFBFC 0%, #F8F9FA 100%);
+  border-radius: 16px;
+  padding: 1.5rem;
+  border: 1px solid #E8EAF0;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+  transition: all 0.3s ease;
+  overflow: visible;
+  min-height: 320px;
+  display: flex;
+  flex-direction: column;
+}
+
+.chart-wrapper:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+}
+
+.chart-title {
+  color: var(--text-primary);
+  margin: 0 0 1rem 0;
+  font-size: 1.2rem;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .admin-header {
+    padding: 1rem;
+  }
+  
+  .menu-toggle {
+    display: block;
+  }
+  
+  .sidebar {
+    position: fixed;
+    left: 0;
+    top: 70px;
+    height: calc(100vh - 70px);
+    transform: translateX(-100%);
+    z-index: 99;
+  }
+  
+  .sidebar.open {
+    transform: translateX(0);
+  }
+  
+  .main-content {
+    padding: 1rem;
+    overflow-x: hidden;
+  }
+  
+  .stats-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  
+  .stat-card {
+    padding: 1rem;
+  }
+  
+  .stat-count {
+    font-size: 1.5rem;
+  }
+  
+  .stat-icon {
+    font-size: 2rem;
+  }
+  
+  .graph-section {
+    padding: 1rem;
+    overflow-x: hidden;
+  }
+  
+  .graph-header {
+    flex-direction: column;
+    gap: 1rem;
+    align-items: flex-start;
+  }
+  
+  .charts-container {
+    gap: 1.5rem;
+    overflow-x: hidden;
+  }
+  
+  .chart-wrapper {
+    padding: 1rem;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 350px;
+  }
+  
+  .chart-container {
+    padding: 1rem;
+    overflow: visible;
+    min-height: 400px;
+    display: block;
+    position: relative;
+  }
+  
+  .chart-scroll-wrapper {
+    overflow-x: auto;
+    overflow-y: hidden;
+    width: 100%;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: #E8EAF0 transparent;
+  }
+  
+  .chart-scroll-wrapper::-webkit-scrollbar {
+    height: 6px;
+  }
+  
+  .chart-scroll-wrapper::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  
+  .chart-scroll-wrapper::-webkit-scrollbar-thumb {
+    background-color: #E8EAF0;
+    border-radius: 3px;
+  }
+  
+  /* Line chart mobile specific fixes */
+  .recharts-line-curve {
+    stroke-width: 1 !important;
+    display: block !important;
+    visibility: visible !important;
+  }
+  
+  .recharts-xAxis,
+  .recharts-yAxis {
+    font-size: 10px !important;
+    display: block !important;
+    visibility: visible !important;
+  }
+  
+  .recharts-legend-item {
+    font-size: 11px !important;
+  }
+  
+  /* Force chart lines to be visible */
+  .recharts-line {
+    display: block !important;
+    visibility: visible !important;
+  }
+  
+  .recharts-line-path {
+    display: block !important;
+    visibility: visible !important;
+    stroke-width: 1 !important;
+  }
+  
+  /* Line chart responsive fixes */
+  .recharts-wrapper {
+    overflow: hidden !important;
+    width: 100% !important;
+  }
+  
+  .recharts-surface {
+    overflow: hidden !important;
+    width: 100% !important;
+  }
+  
+  /* Clean responsive container styles */
+  .chart-scroll-wrapper .recharts-responsive-container {
+    min-width: 800px !important;
+    width: 800px !important;
+  }
+  
+  .chart-title {
+    font-size: 1.1rem;
+  }
+  
+  /* Fix Recharts responsiveness */
+  .recharts-wrapper {
+    overflow: hidden !important;
+    width: 100% !important;
+    display: block !important;
+  }
+  
+  .recharts-surface {
+    overflow: hidden !important;
+    width: 100% !important;
+  }
+  
+  .recharts-responsive-container {
+    overflow: hidden !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    display: block !important;
+  }
+  
+  /* Force chart visibility */
+  .chart-wrapper svg {
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+  }
+  
+  /* Pie chart specific mobile fixes */
+  .recharts-pie {
+    overflow: visible !important;
+  }
+  
+  .recharts-layer {
+    overflow: visible !important;
+  }
+  
+  /* Ensure labels are visible and not covered */
+  .recharts-pie-label {
+    overflow: visible !important;
+    z-index: 10 !important;
+  }
+  
+  .recharts-label-list {
+    overflow: visible !important;
+  }
+  
+  /* Position labels outside the pie */
+  .recharts-pie-label-text {
+    font-weight: 600 !important;
+    fill: #2C3E50 !important;
+  }
+  
+  /* Adjust legend for mobile */
+  .recharts-legend-wrapper {
+    overflow: hidden !important;
+    width: 100% !important;
+  }
+  
+  .recharts-legend-item {
+    font-size: 0.7rem !important;
+  }
+  
+  /* Ensure chart containers don't overflow */
+  .chart-wrapper {
+    min-width: 0;
+    max-width: 100%;
+  }
+  
+  /* Adjust chart text for mobile */
+  .recharts-text {
+    font-size: 0.8rem !important;
+  }
+  
+  .recharts-legend-item-text {
+    font-size: 0.75rem !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .app-name {
+    font-size: 1.2rem;
+  }
+  
+  .logo {
+    height: 35px;
+  }
+  
+  .icon-button {
+    width: 35px;
+    height: 35px;
+  }
+  
+  .bell-icon, .profile-icon {
+    font-size: 1rem;
+  }
+  
+  .notification-badge {
+    width: 15px;
+    height: 15px;
+    font-size: 0.6rem;
+  }
+  
+  .stat-card {
+    flex-direction: column;
+    text-align: center;
+    gap: 0.5rem;
+  }
+  
+  .graph-section {
+    padding: 0.75rem;
+  }
+  
+  .chart-wrapper {
+    padding: 0.75rem;
+  }
+  
+  .chart-title {
+    font-size: 1rem;
+  }
+  
+  /* Ensure charts don't overflow on very small screens */
+  .recharts-wrapper,
+  .recharts-surface,
+  .recharts-responsive-container {
+    max-width: 100% !important;
+    overflow: hidden !important;
+    min-width: 0 !important;
+  }
+  
+  /* Adjust chart dimensions for small screens */
+  .recharts-wrapper {
+    width: 100% !important;
+  }
+  
+  /* Further reduce chart text for very small screens */
+  .recharts-text {
+    font-size: 0.6rem !important;
+  }
+  
+  .recharts-legend-item-text {
+    font-size: 0.5rem !important;
+  }
+  
+  /* Ensure labels are always visible on all screens */
+  .recharts-pie-label-text {
+    display: block !important;
+    font-weight: 600 !important;
+    fill: #2C3E50 !important;
+  }
+  
+  /* Keep charts at full size on all screens */
+  .recharts-pie {
+    transform: scale(1) !important;
+  }
+  
+  /* Keep legend at full size on all screens */
+  .recharts-legend-wrapper {
+    transform: scale(1) !important;
+  }
+  
+  /* Line chart very small screen fixes */
+  .recharts-xAxis .recharts-cartesian-axis-tick {
+    font-size: 9px !important;
+  }
+  
+  .recharts-yAxis .recharts-cartesian-axis-tick {
+    font-size: 9px !important;
+  }
+  
+  .recharts-legend-wrapper {
+    font-size: 10px !important;
+  }
+}
