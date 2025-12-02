@@ -295,9 +295,18 @@
 
 /* Responsive Design */
 @media (max-width: 768px) {
+  .menu-toggle {
+    display: block;
+  }
+
   .sidebar {
+    position: fixed;
+    left: 0;
+    top: 70px;
+    height: calc(100vh - 70px);
     transform: translateX(-100%);
     width: 280px;
+    z-index: 99;
   }
 
   .sidebar.open {
