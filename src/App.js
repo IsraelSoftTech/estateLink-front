@@ -4,6 +4,7 @@ import Admin from './components/Admin';
 import Landlord from './components/Landlord';
 import Tenant from './components/Tenant';
 import Technician from './components/Technician';
+import Council from './components/Council';
 import Login from './components/Login';
 import Signup from './components/Signup';
 import { runAllTests } from './utils/connectionTest';
@@ -96,6 +97,11 @@ function App() {
     // Only default_admin can access Admin dashboard
     if (user?.username === 'default_admin' && user?.accountType === 'admin') {
       return <Admin user={user} onLogout={handleLogout} />;
+    }
+    
+    // Council officials (admin accountType but not default_admin) go to Council dashboard
+    if (user?.accountType === 'admin' && user?.username !== 'default_admin') {
+      return <Council user={user} onLogout={handleLogout} />;
     }
     
     // Route other users based on accountType

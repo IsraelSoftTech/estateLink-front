@@ -1,11 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import './Landlord.css';
-import { FiHome, FiUser, FiMenu, FiLogOut } from 'react-icons/fi';
+import { 
+  FiHome, FiUser, FiMenu, FiLogOut, FiBarChart2, FiDollarSign, FiMessageCircle, 
+  FiCheckCircle, FiTrendingUp, FiEdit, FiCreditCard, FiMail, FiEye, FiMapPin
+} from 'react-icons/fi';
 import logo from '../assets/logo.png';
 
 const Landlord = ({ user, onLogout }) => {
   const [loading, setLoading] = useState(true);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [activeMenu, setActiveMenu] = useState('Dashboard');
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -66,9 +70,47 @@ const Landlord = ({ user, onLogout }) => {
         {/* Sidebar */}
         <aside className={`sidebar ${sidebarOpen ? 'open' : ''}`}>
           <nav className="sidebar-nav">
-            <button className="nav-item active">
-              <span className="nav-icon"><FiHome /></span>
+            <button 
+              className={`nav-item ${activeMenu === 'Dashboard' ? 'active' : ''}`}
+              onClick={() => setActiveMenu('Dashboard')}
+            >
+              <span className="nav-icon"><FiBarChart2 /></span>
               <span className="nav-text">Dashboard</span>
+            </button>
+            <button 
+              className={`nav-item ${activeMenu === 'Property Management' ? 'active' : ''}`}
+              onClick={() => setActiveMenu('Property Management')}
+            >
+              <span className="nav-icon"><FiHome /></span>
+              <span className="nav-text">Property Management</span>
+            </button>
+            <button 
+              className={`nav-item ${activeMenu === 'Payment & Subscription' ? 'active' : ''}`}
+              onClick={() => setActiveMenu('Payment & Subscription')}
+            >
+              <span className="nav-icon"><FiDollarSign /></span>
+              <span className="nav-text">Payment & Subscription</span>
+            </button>
+            <button 
+              className={`nav-item ${activeMenu === 'Leads & Messaging' ? 'active' : ''}`}
+              onClick={() => setActiveMenu('Leads & Messaging')}
+            >
+              <span className="nav-icon"><FiMessageCircle /></span>
+              <span className="nav-text">Leads & Messaging</span>
+            </button>
+            <button 
+              className={`nav-item ${activeMenu === 'Profile & Verification' ? 'active' : ''}`}
+              onClick={() => setActiveMenu('Profile & Verification')}
+            >
+              <span className="nav-icon"><FiCheckCircle /></span>
+              <span className="nav-text">Profile & Verification</span>
+            </button>
+            <button 
+              className={`nav-item ${activeMenu === 'Reports' ? 'active' : ''}`}
+              onClick={() => setActiveMenu('Reports')}
+            >
+              <span className="nav-icon"><FiTrendingUp /></span>
+              <span className="nav-text">Reports</span>
             </button>
           </nav>
         </aside>

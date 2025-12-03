@@ -1,0 +1,363 @@
+/* Color Scheme Variables - Sky Blue Theme */
+:root {
+  --council-primary-color: #4A90E2;
+  --council-secondary-color: #357ABD;
+  --council-accent-color: #6BB3FF;
+  --council-success-color: #4A90E2;
+  --council-warning-color: #5BA3E8;
+  --council-light-bg: #E6F3FF;
+  --council-white: #FFFFFF;
+  --council-text-primary: #2C3E50;
+  --council-text-secondary: #5A7FA8;
+  --council-border-color: #B8D4F0;
+  --council-sidebar-bg: #D6EBFF;
+  --council-card-shadow: 0 2px 10px rgba(74, 144, 226, 0.15);
+}
+
+/* Loader Styles */
+.loader-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, var(--council-primary-color), var(--council-accent-color));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+
+.loader {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.loader-circle {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--council-white);
+  animation: bounce 1.4s ease-in-out infinite both;
+}
+
+.loader-circle:nth-child(1) { animation-delay: -0.32s; }
+.loader-circle:nth-child(2) { animation-delay: -0.16s; }
+.loader-circle:nth-child(3) { animation-delay: 0; }
+
+@keyframes bounce {
+  0%, 80%, 100% {
+    transform: scale(0);
+  }
+  40% {
+    transform: scale(1);
+  }
+}
+
+.loader-text {
+  color: var(--council-white);
+  font-size: 2rem;
+  font-weight: 600;
+  font-family: 'Poppins', sans-serif;
+  letter-spacing: 2px;
+}
+
+/* Council Dashboard */
+.council-dashboard {
+  min-height: 100vh;
+  background: var(--council-light-bg);
+  font-family: 'Poppins', sans-serif;
+  overflow-x: hidden;
+  width: 100%;
+}
+
+/* Header */
+.council-header {
+  background: var(--council-white);
+  padding: 1rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 2px 10px rgba(74, 144, 226, 0.1);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  border-bottom: 2px solid var(--council-light-bg);
+}
+
+.council-header-left {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.council-menu-toggle {
+  display: none;
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  color: var(--council-text-primary);
+}
+
+.council-logo-container {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.council-logo {
+  height: 40px;
+  width: auto;
+  object-fit: contain;
+}
+
+.council-app-name {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--council-primary-color);
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+}
+
+.council-header-right {
+  display: flex;
+  gap: 1rem;
+}
+
+.council-icon-button {
+  position: relative;
+  background: var(--council-light-bg);
+  border: none;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.council-icon-button:hover {
+  background: var(--council-primary-color);
+  color: var(--council-white);
+}
+
+.council-profile-icon {
+  font-size: 1.2rem;
+}
+
+.council-profile-dropdown {
+  position: relative;
+}
+
+.council-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  background: var(--council-white);
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(74, 144, 226, 0.2);
+  min-width: 200px;
+  padding: 1rem;
+  display: none;
+  z-index: 1000;
+  border: 1px solid var(--council-light-bg);
+}
+
+.council-profile-dropdown:hover .council-dropdown-menu {
+  display: block;
+}
+
+.council-user-info {
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--council-light-bg);
+  margin-bottom: 0.75rem;
+}
+
+.council-user-name {
+  display: block;
+  font-weight: 600;
+  color: var(--council-primary-color);
+  margin-bottom: 0.25rem;
+  font-family: 'Poppins', sans-serif;
+}
+
+.council-user-role {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--council-text-secondary);
+  text-transform: capitalize;
+  font-family: 'Poppins', sans-serif;
+}
+
+.council-logout-button {
+  width: 100%;
+  background: var(--council-primary-color);
+  color: var(--council-white);
+  border: none;
+  padding: 0.75rem;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  justify-content: center;
+  font-weight: 500;
+  transition: background 0.3s;
+  font-family: 'Poppins', sans-serif;
+}
+
+.council-logout-button:hover {
+  background: var(--council-secondary-color);
+}
+
+.council-logout-icon {
+  font-size: 1rem;
+}
+
+/* Layout */
+.council-content {
+  display: flex;
+  min-height: calc(100vh - 70px);
+}
+
+/* Sidebar */
+.council-sidebar {
+  width: 250px;
+  background: var(--council-white);
+  transition: transform 0.3s ease;
+  overflow-y: hidden;
+  overflow-x: hidden;
+  box-shadow: 4px 0 20px rgba(74, 144, 226, 0.08);
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--council-light-bg);
+}
+
+.council-sidebar-nav {
+  padding: 0.5rem 0;
+}
+
+.council-nav-item-wrapper {
+  width: 100%;
+}
+
+.council-nav-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 1rem;
+  background: none;
+  border: none;
+  color: var(--council-text-primary);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-align: left;
+  box-sizing: border-box;
+  white-space: nowrap;
+  overflow: hidden;
+  position: relative;
+  font-size: 0.875rem;
+  font-family: 'Poppins', sans-serif;
+}
+
+.council-nav-item:hover {
+  background: var(--council-light-bg);
+}
+
+.council-nav-item.active {
+  background: none;
+  color: var(--council-primary-color);
+  font-weight: 600;
+  margin: 0;
+  padding: 0.6rem 1rem;
+}
+
+.council-nav-item.active .council-nav-text {
+  font-weight: 600;
+}
+
+.council-nav-icon {
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.council-nav-text {
+  font-weight: 400;
+  flex: 1;
+  font-size: 0.875rem;
+  font-family: 'Poppins', sans-serif;
+}
+
+/* Main Content */
+.council-main-content {
+  flex: 1;
+  padding: 2rem;
+  overflow-y: auto;
+}
+
+/* Welcome Section */
+.council-welcome-section {
+  background: linear-gradient(135deg, var(--council-primary-color) 0%, var(--council-accent-color) 100%);
+  border-radius: 20px;
+  padding: 3rem;
+  color: var(--council-white);
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(74, 144, 226, 0.2);
+}
+
+.council-welcome-title {
+  font-size: 2.5rem;
+  font-weight: 700;
+  margin: 0 0 1rem 0;
+  font-family: 'Poppins', sans-serif;
+}
+
+.council-welcome-subtitle {
+  font-size: 1.2rem;
+  opacity: 0.9;
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+  .council-header {
+    padding: 1rem;
+  }
+  
+  .council-menu-toggle {
+    display: block;
+  }
+  
+  .council-sidebar {
+    position: fixed;
+    left: 0;
+    top: 70px;
+    height: calc(100vh - 70px);
+    transform: translateX(-100%);
+    z-index: 99;
+  }
+  
+  .council-sidebar.open {
+    transform: translateX(0);
+  }
+
+  .council-main-content {
+    margin-left: 0;
+    padding: 1rem;
+  }
+
+  .council-welcome-section {
+    padding: 2rem 1.5rem;
+  }
+
+  .council-welcome-title {
+    font-size: 2rem;
+  }
+}

@@ -18,6 +18,7 @@ class ApiClient {
     const config = {
       headers: { ...this.defaultHeaders, ...options.headers },
       ...options,
+      credentials: 'include', // Include credentials for CORS
     };
 
     try {
@@ -32,6 +33,14 @@ class ApiClient {
       return await response.json();
     } catch (error) {
       console.error('API Request Error:', error);
+      console.error('Request URL:', url);
+      console.error('Request Config:', config);
+      
+      // Provide more helpful error messages
+      if (error.message.includes('Failed to fetch') || error.message.includes('NetworkError')) {
+        throw new Error('Unable to connect to server. Please check if the backend is running and accessible.');
+      }
+      
       throw error;
     }
   }
@@ -117,10 +126,10 @@ export const propertiesAPI = {
   getByUser: (userId) => api.get(`/api/properties/user/${userId}`),
 };
 
-// Users API endpoints (for future use)
+// Users API endpoints (for admin use)
 export const usersAPI = {
-  // Get all users (admin only)
-  getAll: (params = {}) => api.get('/api/users', params),
+  // Get all users by account type (admin only)
+  getAll: (accountType) => api.get('/api/users', { accountType }),
   
   // Get user by ID
   getById: (id) => api.get(`/api/users/${id}`),
@@ -132,7 +141,7 @@ export const usersAPI = {
   delete: (id) => api.delete(`/api/users/${id}`),
   
   // Toggle user status (activate/deactivate)
-  toggleStatus: (id) => api.patch(`/api/users/${id}/toggle-status`),
+  toggleStatus: (id, isActive) => api.patch(`/api/users/${id}/status`, { isActive }),
 };
 
 // Health check API

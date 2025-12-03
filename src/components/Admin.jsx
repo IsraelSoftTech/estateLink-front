@@ -1,13 +1,23 @@
 import React, { useState, useEffect } from 'react';
 import './Admin.css';
-import { FiHome, FiUsers, FiCheckCircle, FiBarChart2, FiBell, FiUser, FiMenu, FiSettings, FiFileText, FiChevronLeft, FiChevronRight } from 'react-icons/fi';
+import { 
+  FiHome, FiUsers, FiCheckCircle, FiBarChart2, FiBell, FiUser, FiMenu, FiSettings, FiFileText, 
+  FiChevronLeft, FiChevronRight, FiDollarSign, FiMessageCircle, FiHelpCircle, FiEdit, 
+  FiStar, FiShield, FiTrendingUp, FiCreditCard, FiMail, FiLock, FiDatabase, FiMapPin,
+  FiPackage, FiActivity, FiAlertCircle, FiBook, FiImage, FiGlobe, FiKey, FiServer,
+  FiTrash2, FiXCircle, FiCheckCircle as FiCheck, FiMoreVertical, FiX, FiPlus, FiPhone
+} from 'react-icons/fi';
 import logo from '../assets/logo.png';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+import { usersAPI, authAPI } from '../api';
+import SuccessMessage from './SuccessMessage';
 
 const Admin = ({ user, onLogout }) => {
   const [loading, setLoading] = useState(true);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [currentDate, setCurrentDate] = useState(new Date());
+  const [activeMenu, setActiveMenu] = useState('Dashboard');
+  const [expandedMenus, setExpandedMenus] = useState({});
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -16,13 +26,88 @@ const Admin = ({ user, onLogout }) => {
     return () => clearTimeout(timer);
   }, []);
 
+  const toggleSubmenu = (menuName) => {
+    setExpandedMenus(prev => ({
+      ...prev,
+      [menuName]: !prev[menuName]
+    }));
+  };
+
   const menuItems = [
-    { name: 'Dashboard', icon: <FiBarChart2 />, active: true },
-    { name: 'Properties', icon: <FiHome />, active: false },
-    { name: 'Verification', icon: <FiCheckCircle />, active: false },
-    { name: 'Users', icon: <FiUsers />, active: false },
-    { name: 'User Logs', icon: <FiFileText />, active: false },
-    { name: 'Settings', icon: <FiSettings />, active: false },
+    { 
+      name: 'Dashboard', 
+      icon: <FiBarChart2 />, 
+      active: activeMenu === 'Dashboard',
+      onClick: () => setActiveMenu('Dashboard')
+    },
+    { 
+      name: 'User Management', 
+      icon: <FiUsers />, 
+      active: activeMenu.startsWith('User Management'),
+      hasSubmenu: true,
+      submenu: [
+        { name: 'Landlords', icon: <FiUser /> },
+        { name: 'Tenants/Buyers', icon: <FiUsers /> },
+        { name: 'Technicians', icon: <FiUser /> },
+        { name: 'Council Officials', icon: <FiShield /> },
+        { name: 'Create', icon: <FiPlus /> }
+      ],
+      onClick: () => toggleSubmenu('User Management')
+    },
+    { 
+      name: 'Property Management', 
+      icon: <FiHome />, 
+      active: activeMenu === 'Property Management',
+      onClick: () => setActiveMenu('Property Management')
+    },
+    { 
+      name: 'Payment & Subscription', 
+      icon: <FiDollarSign />, 
+      active: activeMenu === 'Payment & Subscription',
+      onClick: () => setActiveMenu('Payment & Subscription')
+    },
+    { 
+      name: 'Verification & Compliance', 
+      icon: <FiCheckCircle />, 
+      active: activeMenu === 'Verification & Compliance',
+      onClick: () => setActiveMenu('Verification & Compliance')
+    },
+    { 
+      name: 'Messaging & Notifications', 
+      icon: <FiMessageCircle />, 
+      active: activeMenu === 'Messaging & Notifications',
+      onClick: () => setActiveMenu('Messaging & Notifications')
+    },
+    { 
+      name: 'Support & Tickets', 
+      icon: <FiHelpCircle />, 
+      active: activeMenu === 'Support & Tickets',
+      onClick: () => setActiveMenu('Support & Tickets')
+    },
+    { 
+      name: 'Content Management', 
+      icon: <FiEdit />, 
+      active: activeMenu === 'Content Management',
+      onClick: () => setActiveMenu('Content Management')
+    },
+    { 
+      name: 'Reviews & Ratings', 
+      icon: <FiStar />, 
+      active: activeMenu === 'Reviews & Ratings',
+      onClick: () => setActiveMenu('Reviews & Ratings')
+    },
+    { 
+      name: 'System Settings', 
+      icon: <FiSettings />, 
+      active: activeMenu === 'System Settings',
+      onClick: () => setActiveMenu('System Settings')
+    },
+    { 
+      name: 'Reports', 
+      icon: <FiTrendingUp />, 
+      active: activeMenu === 'Reports',
+      onClick: () => setActiveMenu('Reports')
+    },
   ];
 
   const statsCards = [
@@ -152,19 +237,48 @@ const Admin = ({ user, onLogout }) => {
         <aside className={`sidebar ${sidebarOpen ? 'open' : ''}`}>
           <nav className="sidebar-nav">
             {menuItems.map((item, index) => (
-              <button 
-                key={index} 
-                className={`nav-item ${item.active ? 'active' : ''}`}
-              >
-                <span className="nav-icon">{item.icon}</span>
-                <span className="nav-text">{item.name}</span>
-              </button>
+              <div key={index} className="nav-item-wrapper">
+                <button 
+                  className={`nav-item ${item.active ? 'active' : ''}`}
+                  onClick={item.onClick}
+                >
+                  <span className="nav-icon">{item.icon}</span>
+                  <span className="nav-text">{item.name}</span>
+                  {item.hasSubmenu && (
+                    <span className={`submenu-arrow ${expandedMenus[item.name] ? 'expanded' : ''}`}>
+                      <FiChevronRight />
+                    </span>
+                  )}
+                </button>
+                {item.hasSubmenu && expandedMenus[item.name] && (
+                  <div className="submenu">
+                    {item.submenu.map((subItem, subIndex) => (
+                      <button
+                        key={subIndex}
+                        className="submenu-item"
+                        onClick={() => {
+                          setActiveMenu(`${item.name} - ${subItem.name}`);
+                        }}
+                      >
+                        <span className="submenu-icon">{subItem.icon}</span>
+                        <span className="submenu-text">{subItem.name}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
             ))}
           </nav>
         </aside>
 
         {/* Main Content */}
         <main className="main-content">
+          {activeMenu.startsWith('User Management') ? (
+            <UserManagementComponent 
+              activeMenu={activeMenu}
+            />
+          ) : (
+            <>
           {/* Stats Cards */}
           <div className="stats-grid">
             {statsCards.map((card, index) => (
@@ -192,7 +306,7 @@ const Admin = ({ user, onLogout }) => {
               </div>
               <div className="chart-container">
                 <div className="chart-scroll-wrapper">
-                  <ResponsiveContainer width="100%" height={400} minHeight={300} aspect={undefined}>
+                  <ResponsiveContainer width="100%" height={250} minHeight={200} aspect={undefined}>
                     <LineChart data={lineChartData} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
                       <defs>
                         <linearGradient id="colorProperties" x1="0" y1="0" x2="0" y2="1">
@@ -298,8 +412,553 @@ const Admin = ({ user, onLogout }) => {
               </div>
             </div>
           </div>
+            </>
+          )}
+        </main>
+      </div>
+    </div>
+  );
+};
 
-                  </main>
+// User Management Component
+const UserManagementComponent = ({ activeMenu }) => {
+  const [currentUsers, setCurrentUsers] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const [deleteModal, setDeleteModal] = useState({ show: false, user: null });
+  const [editModal, setEditModal] = useState({ show: false, user: null });
+  const [createModal, setCreateModal] = useState({ show: false });
+  const [successMessage, setSuccessMessage] = useState({ show: false, message: '' });
+
+  // Extract account type from activeMenu (e.g., "User Management - Landlords" -> "Landlords")
+  const accountType = activeMenu.replace('User Management - ', '');
+  
+  // Check if it's the Create menu
+  const isCreateMenu = accountType === 'Create';
+
+  // Fetch users when account type changes (skip for Create menu)
+  useEffect(() => {
+    if (accountType && !isCreateMenu) {
+      fetchUsers();
+    }
+  }, [accountType, isCreateMenu]);
+
+  const fetchUsers = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await usersAPI.getAll(accountType);
+      if (response.success) {
+        setCurrentUsers(response.data || []);
+      } else {
+        setError(response.message || 'Failed to fetch users');
+        setCurrentUsers([]);
+      }
+    } catch (err) {
+      console.error('Error fetching users:', err);
+      setError('Failed to load users. Please try again.');
+      setCurrentUsers([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleEdit = (user) => {
+    setEditModal({ show: true, user });
+  };
+
+  const handleDelete = (user) => {
+    setDeleteModal({ show: true, user });
+  };
+
+  const confirmDelete = async () => {
+    if (!deleteModal.user) return;
+    
+    try {
+      const response = await usersAPI.delete(deleteModal.user.id);
+      if (response.success) {
+        fetchUsers();
+        setDeleteModal({ show: false, user: null });
+        setSuccessMessage({ show: true, message: 'User deleted successfully' });
+      } else {
+        setSuccessMessage({ show: true, message: response.message || 'Failed to delete user' });
+      }
+    } catch (err) {
+      console.error('Error deleting user:', err);
+      setSuccessMessage({ show: true, message: 'Failed to delete user. Please try again.' });
+    }
+  };
+
+  const cancelDelete = () => {
+    setDeleteModal({ show: false, user: null });
+  };
+
+  const handleSuspend = async (userId, isActive) => {
+    try {
+      const response = await usersAPI.toggleStatus(userId, !isActive);
+      if (response.success) {
+        fetchUsers();
+        setSuccessMessage({ show: true, message: `User ${!isActive ? 'activated' : 'suspended'} successfully` });
+      } else {
+        setSuccessMessage({ show: true, message: response.message || 'Failed to update user status' });
+      }
+    } catch (err) {
+      console.error('Error updating user status:', err);
+      setSuccessMessage({ show: true, message: 'Failed to update user status. Please try again.' });
+    }
+  };
+
+  const handleSaveEdit = async (userData) => {
+    try {
+      const response = await usersAPI.update(editModal.user.id, userData);
+      if (response.success) {
+        fetchUsers();
+        setEditModal({ show: false, user: null });
+        setSuccessMessage({ show: true, message: 'User updated successfully' });
+      } else {
+        setSuccessMessage({ show: true, message: response.message || 'Failed to update user' });
+      }
+    } catch (err) {
+      console.error('Error updating user:', err);
+      setSuccessMessage({ show: true, message: 'Failed to update user. Please try again.' });
+    }
+  };
+
+  const handleCreate = async (userData) => {
+    try {
+      const response = await authAPI.register(userData);
+      if (response.success) {
+        setCreateModal({ show: false });
+        setSuccessMessage({ show: true, message: 'Council account created successfully' });
+      } else {
+        setSuccessMessage({ show: true, message: response.message || 'Failed to create account' });
+      }
+    } catch (err) {
+      console.error('Error creating user:', err);
+      setSuccessMessage({ show: true, message: 'Failed to create account. Please try again.' });
+    }
+  };
+
+  return (
+    <div className="user-management">
+      {isCreateMenu ? (
+        <div className="create-user-section">
+          <div className="user-management-header">
+            <h2 className="section-title">Create Council Account</h2>
+          </div>
+          <div className="create-user-card">
+            <button 
+              className="create-user-button"
+              onClick={() => setCreateModal({ show: true })}
+            >
+              <FiPlus className="create-icon" />
+              <span>Create New Council Account</span>
+            </button>
+          </div>
+        </div>
+      ) : (
+        <>
+          <div className="user-management-header">
+            <h2 className="section-title">{accountType}</h2>
+            <span className="user-count">({currentUsers.length} {currentUsers.length === 1 ? 'user' : 'users'})</span>
+          </div>
+
+          {/* Table */}
+      <div className="users-table-container">
+        <table className="users-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Username</th>
+              <th>Email</th>
+              <th>Phone Number</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {loading ? (
+              <tr>
+                <td colSpan="6" className="empty-state">
+                  <div className="loading-spinner-small"></div>
+                  <p>Loading users...</p>
+                </td>
+              </tr>
+            ) : error ? (
+              <tr>
+                <td colSpan="6" className="empty-state">
+                  <FiAlertCircle className="empty-icon" />
+                  <p>{error}</p>
+                  <button onClick={fetchUsers} className="retry-button">Retry</button>
+                </td>
+              </tr>
+            ) : currentUsers.length === 0 ? (
+              <tr>
+                <td colSpan="6" className="empty-state">
+                  <FiUsers className="empty-icon" />
+                  <p>No {accountType.toLowerCase()} found</p>
+                </td>
+              </tr>
+            ) : (
+              currentUsers.map((user) => (
+                <tr key={user.id}>
+                  <td className="user-name">{user.fullName}</td>
+                  <td className="user-username">{user.username}</td>
+                  <td className="user-email">{user.email}</td>
+                  <td className="user-phone">{user.phoneNumber}</td>
+                  <td>
+                    <span className={`status-badge ${user.isActive ? 'active' : 'suspended'}`}>
+                      {user.isActive ? (
+                        <>
+                          <FiCheck className="status-icon" />
+                          Active
+                        </>
+                      ) : (
+                        <>
+                          <FiXCircle className="status-icon" />
+                          Suspended
+                        </>
+                      )}
+                    </span>
+                  </td>
+                  <td>
+                    <div className="action-buttons">
+                      <button
+                        className="action-btn edit-btn"
+                        onClick={() => handleEdit(user)}
+                        title="Edit"
+                      >
+                        <FiEdit />
+                      </button>
+                      <button
+                        className="action-btn suspend-btn"
+                        onClick={() => handleSuspend(user.id, user.isActive)}
+                        title={user.isActive ? 'Suspend' : 'Activate'}
+                      >
+                        {user.isActive ? <FiXCircle /> : <FiCheck />}
+                      </button>
+                      <button
+                        className="action-btn delete-btn"
+                        onClick={() => handleDelete(user)}
+                        title="Delete"
+                      >
+                        <FiTrash2 />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+        </>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {deleteModal.show && (
+        <DeleteModal
+          user={deleteModal.user}
+          onConfirm={confirmDelete}
+          onCancel={cancelDelete}
+        />
+      )}
+
+      {/* Edit User Modal */}
+      {editModal.show && (
+        <EditModal
+          user={editModal.user}
+          onSave={handleSaveEdit}
+          onCancel={() => setEditModal({ show: false, user: null })}
+        />
+      )}
+
+      {/* Create User Modal */}
+      {createModal.show && (
+        <CreateModal
+          onSave={handleCreate}
+          onCancel={() => setCreateModal({ show: false })}
+        />
+      )}
+
+      {/* Success Message */}
+      {successMessage.show && (
+        <SuccessMessage
+          message={successMessage.message}
+          onClose={() => setSuccessMessage({ show: false, message: '' })}
+        />
+      )}
+    </div>
+  );
+};
+
+// Delete Confirmation Modal Component
+const DeleteModal = ({ user, onConfirm, onCancel }) => {
+  if (!user) return null;
+
+  return (
+    <div className="modal-overlay" onClick={onCancel}>
+      <div className="modal-container" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-header">
+          <div className="modal-icon-wrapper delete-icon-wrapper">
+            <FiTrash2 className="modal-icon" />
+          </div>
+          <h3 className="modal-title">Delete User</h3>
+          <button className="modal-close" onClick={onCancel}>
+            <FiX />
+          </button>
+        </div>
+        
+        <div className="modal-body">
+          <p className="modal-message">
+            Are you sure you want to delete <strong>{user.fullName}</strong> ({user.username})?
+          </p>
+          <p className="modal-warning">
+            This action cannot be undone. All user data will be permanently deleted.
+          </p>
+        </div>
+        
+        <div className="modal-footer">
+          <button className="modal-btn cancel-btn" onClick={onCancel}>
+            Cancel
+          </button>
+          <button className="modal-btn delete-btn-modal" onClick={onConfirm}>
+            <FiTrash2 className="btn-icon" />
+            Delete User
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// Edit User Modal Component
+const EditModal = ({ user, onSave, onCancel }) => {
+  const [formData, setFormData] = useState({
+    username: user?.username || '',
+    email: user?.email || '',
+    phoneNumber: user?.phoneNumber || '',
+    accountType: user?.accountType || 'tenant'
+  });
+
+  const accountTypes = [
+    { value: 'tenant', label: 'Tenant' },
+    { value: 'landlord', label: 'Landlord' },
+    { value: 'technician', label: 'Technician' },
+    { value: 'admin', label: 'Admin' }
+  ];
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({
+      ...prev,
+      [name]: value
+    }));
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    onSave(formData);
+  };
+
+  if (!user) return null;
+
+  return (
+    <div className="modal-overlay" onClick={onCancel}>
+      <div className="modal-container" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-header">
+          <div className="modal-icon-wrapper edit-icon-wrapper">
+            <FiEdit className="modal-icon" />
+          </div>
+          <h3 className="modal-title">Edit User</h3>
+          <button className="modal-close" onClick={onCancel}>
+            <FiX />
+          </button>
+        </div>
+        
+        <form className="modal-body" onSubmit={handleSubmit}>
+          <div className="modal-form-group">
+            <label className="modal-label">Username</label>
+            <input
+              type="text"
+              name="username"
+              value={formData.username}
+              onChange={handleChange}
+              className="modal-input"
+              required
+            />
+          </div>
+
+          <div className="modal-form-group">
+            <label className="modal-label">Email</label>
+            <input
+              type="email"
+              name="email"
+              value={formData.email}
+              onChange={handleChange}
+              className="modal-input"
+              required
+            />
+          </div>
+
+          <div className="modal-form-group">
+            <label className="modal-label">Phone Number</label>
+            <input
+              type="tel"
+              name="phoneNumber"
+              value={formData.phoneNumber}
+              onChange={handleChange}
+              className="modal-input"
+              required
+              pattern="[0-9]{9}"
+              maxLength="9"
+            />
+          </div>
+
+          <div className="modal-form-group">
+            <label className="modal-label">Account Type</label>
+            <select
+              name="accountType"
+              value={formData.accountType}
+              onChange={handleChange}
+              className="modal-select"
+              required
+            >
+              {accountTypes.map(type => (
+                <option key={type.value} value={type.value}>
+                  {type.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="modal-footer">
+            <button type="button" className="modal-btn cancel-btn" onClick={onCancel}>
+              Cancel
+            </button>
+            <button type="submit" className="modal-btn save-btn">
+              <FiCheck className="btn-icon" />
+              Save Changes
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+};
+
+// Create User Modal Component
+const CreateModal = ({ onSave, onCancel }) => {
+  const [formData, setFormData] = useState({
+    fullName: '',
+    username: '',
+    email: '',
+    password: '',
+    phoneNumber: '',
+    accountType: 'admin' // Council officials are admin type
+  });
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({
+      ...prev,
+      [name]: value
+    }));
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    onSave(formData);
+  };
+
+  return (
+    <div className="modal-overlay" onClick={onCancel}>
+      <div className="modal-container" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-header">
+          <div className="modal-icon-wrapper create-icon-wrapper">
+            <FiPlus className="modal-icon" />
+          </div>
+          <h3 className="modal-title">Create Council Account</h3>
+          <button className="modal-close" onClick={onCancel}>
+            <FiX />
+          </button>
+        </div>
+        
+        <form className="modal-body" onSubmit={handleSubmit}>
+          <div className="modal-form-group">
+            <label className="modal-label">Full Name</label>
+            <input
+              type="text"
+              name="fullName"
+              value={formData.fullName}
+              onChange={handleChange}
+              className="modal-input"
+              required
+            />
+          </div>
+
+          <div className="modal-form-group">
+            <label className="modal-label">Username</label>
+            <input
+              type="text"
+              name="username"
+              value={formData.username}
+              onChange={handleChange}
+              className="modal-input"
+              required
+            />
+          </div>
+
+          <div className="modal-form-group">
+            <label className="modal-label">Email</label>
+            <input
+              type="email"
+              name="email"
+              value={formData.email}
+              onChange={handleChange}
+              className="modal-input"
+              required
+            />
+          </div>
+
+          <div className="modal-form-group">
+            <label className="modal-label">Password</label>
+            <input
+              type="password"
+              name="password"
+              value={formData.password}
+              onChange={handleChange}
+              className="modal-input"
+              required
+              minLength="6"
+            />
+          </div>
+
+          <div className="modal-form-group">
+            <label className="modal-label">Phone Number</label>
+            <input
+              type="tel"
+              name="phoneNumber"
+              value={formData.phoneNumber}
+              onChange={handleChange}
+              className="modal-input"
+              required
+              pattern="[0-9]{9}"
+              maxLength="9"
+              placeholder="9 digits"
+            />
+          </div>
+
+          <div className="modal-footer">
+            <button type="button" className="modal-btn cancel-btn" onClick={onCancel}>
+              Cancel
+            </button>
+            <button type="submit" className="modal-btn create-btn">
+              <FiPlus className="btn-icon" />
+              Create Account
+            </button>
+          </div>
+        </form>
       </div>
     </div>
   );

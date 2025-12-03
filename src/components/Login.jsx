@@ -65,21 +65,18 @@ const Login = ({ onLogin, onSwitchToSignup }) => {
       });
 
       if (data.success) {
-        // Check if user is trying to access admin but is not default_admin
-        if (data.data.accountType === 'admin' && data.data.username !== 'default_admin') {
-          setErrors({ general: 'Access denied. Only default_admin can access the admin dashboard.' });
-          setIsLoading(false);
-          return;
-        }
-        
         setSuccessMessage('Login successful! Welcome back.');
         setShowSuccess(true);
         
         setTimeout(() => {
-          onLogin({ 
-            ...data.data, 
-            role: data.data.accountType === 'admin' ? 'admin' : 'user' 
-          });
+          // Add a token/identifier for council officials
+          const userData = {
+            ...data.data,
+            role: data.data.accountType === 'admin' ? 'admin' : 'user',
+            // Add council identifier for accounts created by admin (not default_admin)
+            isCouncilOfficial: data.data.accountType === 'admin' && data.data.username !== 'default_admin'
+          };
+          onLogin(userData);
         }, 2000);
       } else {
         setErrors({ general: data.message || 'Login failed. Please try again.' });
