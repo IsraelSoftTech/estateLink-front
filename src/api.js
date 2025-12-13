@@ -1,6 +1,36 @@
 // API Configuration and Base URL
-// Use environment variable in production, fallback to localhost for development
-const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000';
+// Automatically detect production vs development
+// 
+// IMPORTANT FOR PRODUCTION:
+// Set REACT_APP_API_URL environment variable in your production build
+// Example: REACT_APP_API_URL=https://api.yourdomain.com
+// Or if backend is on same domain: REACT_APP_API_URL=https://yourdomain.com
+const getApiBaseUrl = () => {
+  // If environment variable is set, use it (highest priority)
+  if (process.env.REACT_APP_API_URL) {
+    return process.env.REACT_APP_API_URL;
+  }
+  
+  // In production, try to detect the backend URL
+  if (process.env.NODE_ENV === 'production') {
+    const origin = window.location.origin;
+    // If we're on localhost in production (unlikely), use localhost:5000
+    if (origin.includes('localhost') || origin.includes('127.0.0.1')) {
+      return 'http://localhost:5000';
+    }
+    // For production, try to use the same origin (if backend is on same domain)
+    // NOTE: This assumes backend is on the same domain. If not, set REACT_APP_API_URL
+    return origin;
+  }
+  
+  // Development fallback
+  return 'http://localhost:5000';
+};
+
+const API_BASE_URL = getApiBaseUrl();
+
+// Log API base URL for debugging
+console.log('🔗 API Base URL:', API_BASE_URL);
 
 // API class for handling all API calls
 class ApiClient {
@@ -22,19 +52,36 @@ class ApiClient {
     };
 
     try {
+      console.log('🌐 API Request:', { url, method: config.method || 'GET', config });
       const response = await fetch(url, config);
+      
+      // Try to parse response as JSON
+      let data;
+      const contentType = response.headers.get('content-type');
+      if (contentType && contentType.includes('application/json')) {
+        data = await response.json();
+      } else {
+        const text = await response.text();
+        console.error('❌ Non-JSON response:', text);
+        throw new Error(`Server returned non-JSON response: ${text.substring(0, 100)}`);
+      }
       
       // Handle HTTP errors
       if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
+        console.error('❌ API Error Response:', {
+          status: response.status,
+          statusText: response.statusText,
+          data
+        });
+        throw new Error(data.message || data.error || `HTTP error! status: ${response.status}`);
       }
 
-      return await response.json();
+      console.log('✅ API Response:', data);
+      return data;
     } catch (error) {
-      console.error('API Request Error:', error);
-      console.error('Request URL:', url);
-      console.error('Request Config:', config);
+      console.error('❌ API Request Error:', error);
+      console.error('❌ Request URL:', url);
+      console.error('❌ Request Config:', config);
       
       // Provide more helpful error messages
       if (error.message.includes('Failed to fetch') || error.message.includes('NetworkError')) {
@@ -105,7 +152,7 @@ export const authAPI = {
   updateProfile: (userId, userData) => api.put(`/api/auth/profile/${userId}`, userData),
 };
 
-// Properties API endpoints (for future use)
+// Properties API endpoints
 export const propertiesAPI = {
   // Get all properties
   getAll: (params = {}) => api.get('/api/properties', params),
@@ -122,8 +169,14 @@ export const propertiesAPI = {
   // Delete property
   delete: (id) => api.delete(`/api/properties/${id}`),
   
-  // Get properties by user
-  getByUser: (userId) => api.get(`/api/properties/user/${userId}`),
+  // Get properties by landlord
+  getByLandlord: (landlordId) => api.get('/api/properties', { landlordId }),
+  
+  // Forward property to council
+  forwardToCouncil: (id) => api.patch(`/api/properties/${id}/forward-to-council`),
+  
+  // Update payment status
+  updatePayment: (id, paymentData) => api.patch(`/api/properties/${id}/payment`, paymentData),
 };
 
 // Users API endpoints (for admin use)

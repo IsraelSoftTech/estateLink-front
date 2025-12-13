@@ -5,6 +5,7 @@ import {
   FiCheckCircle, FiTrendingUp, FiEdit, FiCreditCard, FiMail, FiEye, FiMapPin
 } from 'react-icons/fi';
 import logo from '../assets/logo.png';
+import LordProp from './LordProp';
 
 const Landlord = ({ user, onLogout }) => {
   const [loading, setLoading] = useState(true);
@@ -117,10 +118,14 @@ const Landlord = ({ user, onLogout }) => {
 
         {/* Main Content */}
         <main className="main-content">
-          <div className="welcome-section">
-            <h1 className="welcome-title">Welcome to Landlord Account</h1>
-            <p className="welcome-subtitle">Manage your properties and tenants from here</p>
-          </div>
+          {activeMenu === 'Property Management' ? (
+            <LordProp user={user} />
+          ) : (
+            <div className="welcome-section">
+              <h1 className="welcome-title">Welcome to Landlord Account</h1>
+              <p className="welcome-subtitle">Manage your properties and tenants from here</p>
+            </div>
+          )}
         </main>
       </div>
     </div>

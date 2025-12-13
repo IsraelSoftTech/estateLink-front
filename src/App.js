@@ -27,10 +27,10 @@ function App() {
       setIsAuthenticated(true);
     }
 
-    // Simulate initial loading
+    // Set loading to false after showing cool spinner for 1.5 seconds
     const timer = setTimeout(() => {
       setLoading(false);
-    }, 3000);
+    }, 1500);
 
     return () => clearTimeout(timer);
   }, []);
@@ -65,9 +65,7 @@ function App() {
     return (
       <div className="loader-container">
         <div className="loader">
-          <div className="loader-circle"></div>
-          <div className="loader-circle"></div>
-          <div className="loader-circle"></div>
+          <div className="loader-ring"></div>
         </div>
         <div className="loader-text">estateLink</div>
       </div>

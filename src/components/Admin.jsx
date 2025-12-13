@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import './Admin.css';
 import { 
   FiHome, FiUsers, FiCheckCircle, FiBarChart2, FiBell, FiUser, FiMenu, FiSettings, FiFileText, 
@@ -11,6 +11,7 @@ import logo from '../assets/logo.png';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { usersAPI, authAPI } from '../api';
 import SuccessMessage from './SuccessMessage';
+import AdminProp from './AdminProp';
 
 const Admin = ({ user, onLogout }) => {
   const [loading, setLoading] = useState(true);
@@ -277,6 +278,8 @@ const Admin = ({ user, onLogout }) => {
             <UserManagementComponent 
               activeMenu={activeMenu}
             />
+          ) : activeMenu === 'Property Management' ? (
+            <AdminProp user={user} />
           ) : (
             <>
           {/* Stats Cards */}
@@ -431,37 +434,69 @@ const UserManagementComponent = ({ activeMenu }) => {
   const [successMessage, setSuccessMessage] = useState({ show: false, message: '' });
 
   // Extract account type from activeMenu (e.g., "User Management - Landlords" -> "Landlords")
-  const accountType = activeMenu.replace('User Management - ', '');
+  const accountType = activeMenu.replace('User Management - ', '').trim();
   
   // Check if it's the Create menu
   const isCreateMenu = accountType === 'Create';
 
-  // Fetch users when account type changes (skip for Create menu)
-  useEffect(() => {
-    if (accountType && !isCreateMenu) {
-      fetchUsers();
-    }
-  }, [accountType, isCreateMenu]);
+  // Valid account types mapping
+  const validAccountTypes = ['Landlords', 'Tenants/Buyers', 'Technicians', 'Council Officials'];
+  const isValidAccountType = validAccountTypes.includes(accountType);
 
   const fetchUsers = async () => {
     setLoading(true);
     setError(null);
     try {
+      console.log('🔄 Fetching users for account type:', accountType);
+      console.log('🌐 API Base URL:', process.env.REACT_APP_API_URL || 'http://localhost:5000');
+      
       const response = await usersAPI.getAll(accountType);
-      if (response.success) {
-        setCurrentUsers(response.data || []);
+      console.log('✅ Users API response:', response);
+      
+      if (response && response.success) {
+        const users = response.data || [];
+        console.log(`✅ Successfully loaded ${users.length} users`);
+        setCurrentUsers(users);
       } else {
-        setError(response.message || 'Failed to fetch users');
+        const errorMsg = response?.message || response?.error || 'Failed to fetch users';
+        console.error('❌ API returned error:', errorMsg);
+        setError(errorMsg);
         setCurrentUsers([]);
       }
     } catch (err) {
-      console.error('Error fetching users:', err);
-      setError('Failed to load users. Please try again.');
+      console.error('❌ Error fetching users:', err);
+      console.error('❌ Error details:', {
+        message: err.message,
+        stack: err.stack,
+        name: err.name
+      });
+      
+      // Provide more helpful error messages
+      let errorMessage = 'Failed to load users. Please try again.';
+      if (err.message.includes('Failed to fetch') || err.message.includes('NetworkError')) {
+        errorMessage = 'Unable to connect to server. Please check if the backend is running and accessible.';
+      } else if (err.message) {
+        errorMessage = err.message;
+      }
+      
+      setError(errorMessage);
       setCurrentUsers([]);
     } finally {
       setLoading(false);
     }
   };
+
+  // Fetch users when account type changes (skip for Create menu)
+  useEffect(() => {
+    if (accountType && !isCreateMenu && isValidAccountType) {
+      console.log('🔄 Fetching users for account type:', accountType);
+      fetchUsers();
+    } else if (accountType && !isCreateMenu && !isValidAccountType) {
+      console.warn('⚠️ Invalid account type:', accountType);
+      setError(`Invalid account type: ${accountType}`);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [accountType, isCreateMenu, isValidAccountType]);
 
   const handleEdit = (user) => {
     setEditModal({ show: true, user });
